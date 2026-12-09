@@ -1,0 +1,8 @@
+{
+  "appId": "com.quotexaisignal.pro",
+  "appName": "Quotex AI Signal Pro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
