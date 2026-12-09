@@ -4,7 +4,7 @@ const express = require('express');
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const TWELVE_DATA_KEY = process.env.TWELVE_DATA_API_KEY || '';
+const TWELVE_DATA_KEY = (process.env.TWELVE_DATA_API_KEY || '').trim();
 
 const TF_MAP = {
   '1m': '1min',
@@ -18,6 +18,10 @@ app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
+});
+
+app.get('/', (req, res) => {
+  res.json({ ok: true, service: 'quotex-ai-signal-pro-backend' });
 });
 
 app.get('/health', (req, res) => {
@@ -60,6 +64,7 @@ app.get('/api/candles', async (req, res) => {
     const json = await response.json();
 
     if (!response.ok || json.status === 'error' || !Array.isArray(json.values)) {
+      console.error('TwelveData error:', json);
       return res.status(502).json({
         mode: 'forex',
         pair,
@@ -90,6 +95,7 @@ app.get('/api/candles', async (req, res) => {
       candles
     });
   } catch (err) {
+    console.error('Backend fetch exception:', err);
     return res.status(500).json({
       mode: 'forex',
       pair,
